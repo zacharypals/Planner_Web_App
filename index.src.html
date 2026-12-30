@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- LP Planner v5.117.1 -->
+<!-- LP Planner v5.118.0 -->
+<!-- v5.118.0 — Fitness goals redesign: one goals card on Day/Week/Month/Year with "+ New goal" always showing; new goal/edit sheet with Start and End dates; overlapping goals are shown and confirmed, never silently overwritten; Year monthly bars fixed for distance and sessions. -->
 <!-- v5.117.1 — Phone bottom bar: the "Week" tab is now labelled "Today". -->
 <!-- v5.117.0 — Fitness Day view: a set you check off shows as done and fades out (tap ✓ again to undo); open sets all have an empty ✓; + Set adds a blank set again. -->
 <!-- v5.116.1 — Fitness number pad: the box being typed in shows a blinking cursor; its number is shaded while the first key will replace it. -->
@@ -1926,6 +1927,51 @@
   .ft-scrim { position: fixed; inset: 0; background: rgba(20,16,30,0.45); z-index: 9996; display: flex; align-items: flex-end; justify-content: center; }
   .ft-sheet { width: 100%; max-width: 460px; background: var(--surface); color: var(--ink); border-radius: 16px 16px 0 0; padding: 8px 18px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 30px rgba(0,0,0,0.3); font-family: 'DM Sans', sans-serif; }
   .ft-grab { width: 38px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 8px; }
+  /* v5.118.0 — Fitness goals: card, rows and the new/edit sheet */
+  .fg-card { background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; font-family: 'DM Sans', sans-serif; flex-shrink: 0; }
+  .fg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .fg-h { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .fg-pill { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; font: 700 13px 'DM Sans', sans-serif; }
+  .fg-pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fg-pill.danger { background: var(--red-light); border-color: var(--red-light); color: var(--red); }
+  .fg-empty { font-size: 13px; color: var(--ink-light); padding: 4px 2px 6px; }
+  .fg-row { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; color: var(--ink); font-family: 'DM Sans', sans-serif; }
+  .fg-row:hover { border-color: var(--accent); }
+  .fg-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .fg-name { font-size: 14px; font-weight: 700; min-width: 0; }
+  .fg-num { font: 600 12px 'DM Mono', monospace; color: var(--ink-light); white-space: nowrap; }
+  .fg-bar { position: relative; height: 8px; border-radius: 999px; background: var(--cream); margin: 8px 0 6px; }
+  .fg-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .fg-fill.done { background: var(--gold); }
+  .fg-tick { position: absolute; top: -3px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--ink); opacity: 0.55; }
+  .fg-sub { font-size: 12px; color: var(--ink-light); }
+  .fg-sub b.ahead { color: var(--accent); } .fg-sub b.behind { color: var(--red); }
+  .fg-months { display: flex; align-items: flex-end; gap: 3px; height: 54px; margin-top: 10px; }
+  .fg-month { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 3px; font: 9px 'DM Mono', monospace; color: var(--ink-faint); }
+  .fg-month i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: var(--accent); }
+  .fg-link { background: none; border: none; min-height: 40px; padding: 0 2px; cursor: pointer; color: var(--accent); font: 600 13px 'DM Sans', sans-serif; }
+  .fg-sheet { max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .fg-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 700; margin: 4px 0; }
+  .fg-x { width: 40px; height: 40px; flex-shrink: 0; border: none; border-radius: 999px; background: var(--cream); color: var(--ink); cursor: pointer; font-size: 14px; }
+  .fg-label { font-size: 12px; font-weight: 700; color: var(--ink-light); margin: 14px 0 6px; }
+  .fg-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fg-input { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); font: 600 14px 'DM Sans', sans-serif; outline: none; }
+  input.fg-input[type=date] { -webkit-appearance: none; appearance: none; display: block; }
+  .fg-input:focus { border-color: var(--accent); }
+  .fg-dates { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; margin-top: 8px; }
+  .fg-dates span { display: block; font-size: 11px; color: var(--ink-light); margin-bottom: 3px; }
+  .fg-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 6px; }
+  .fg-opt { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--ink); cursor: pointer; text-align: left; font: 500 13px 'DM Sans', sans-serif; }
+  .fg-opt small { color: var(--ink-light); font-size: 11px; white-space: nowrap; }
+  .fg-stats { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+  .fg-stat { background: var(--cream); border-radius: 10px; padding: 8px 10px; font-size: 11px; color: var(--ink-light); }
+  .fg-stat b { display: block; font-size: 14px; color: var(--ink); }
+  .fg-note { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--tint); border: 1px solid var(--border); font-size: 13px; line-height: 1.45; }
+  .fg-note ul { margin: 6px 0 0; padding-left: 18px; }
+  .fg-note li.bad { color: var(--red); font-weight: 700; }
+  .fg-err { color: var(--red); font-size: 13px; margin-top: 10px; }
+  .fg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .fg-actions .fg-pill { min-height: 44px; flex: 1; }
   /* v5.102.1 — Fitness confirm-delete sheet: bottom sheet on phones, centred card from 600px up */
   .fxc-scrim { position: fixed; inset: 0; background: rgba(20,16,30,0.45); z-index: 9999; /* above the Undo toast (9998), below the save-error toast (10000) */ display: flex; align-items: flex-end; justify-content: center; }
   .fxc-sheet { width: 100%; max-width: 460px; background: var(--surface); color: var(--ink); border-radius: 16px 16px 0 0; padding: 8px 18px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 30px rgba(0,0,0,0.3); font-family: 'DM Sans', sans-serif; }
@@ -16687,7 +16733,7 @@ function App() {
       )}
       <div className="nav-bar" style={{background: themedBg('--nav-bg', navColor)}}>
         <div className="hdr-color-area">
-          <span className="nav-brand">✦ LP Planner</span><span style={{fontSize:9,opacity:0.45,fontFamily:"'DM Mono',monospace",marginLeft:6,letterSpacing:'0.05em',alignSelf:'center'}}>v5.117.1</span>{APP_CONFIG.ENV_LABEL && <span style={{fontSize:9,fontWeight:700,letterSpacing:'0.08em',marginLeft:6,padding:'2px 6px',borderRadius:999,background:'rgba(255,255,255,0.2)',color:'#fff',alignSelf:'center'}}>{APP_CONFIG.ENV_LABEL}</span>}
+          <span className="nav-brand">✦ LP Planner</span><span style={{fontSize:9,opacity:0.45,fontFamily:"'DM Mono',monospace",marginLeft:6,letterSpacing:'0.05em',alignSelf:'center'}}>v5.118.0</span>{APP_CONFIG.ENV_LABEL && <span style={{fontSize:9,fontWeight:700,letterSpacing:'0.08em',marginLeft:6,padding:'2px 6px',borderRadius:999,background:'rgba(255,255,255,0.2)',color:'#fff',alignSelf:'center'}}>{APP_CONFIG.ENV_LABEL}</span>}
           <ThemePicker theme={lightTheme} onChange={setLightTheme} />
         </div>
         <div className="nav-tabs">
@@ -19582,9 +19628,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
   const [dragOverExId, setDragOverExId] = useState(null); // for day-view reorder
   const [showLibManager, setShowLibManager] = useState(false);
   const [fxConfirm, setFxConfirm] = useState(null);   // v5.102.1 {kind:'exercise'|'set', dk, exId, setId?} while the delete-confirm sheet is open
-  const [showGoalManager, setShowGoalManager] = useState(false);
-  const [goalFocus, setGoalFocus] = useState(null); // v5.39.0: 'exerciseId|period' of the goal whose pencil opened the manager
-  const [goalsCollapsed, setGoalsCollapsed] = useState(false);
+  const [goalSheet, setGoalSheet] = useState(null); // v5.118.0: {mode:'new',period} | {mode:'edit',id} | {mode:'all'}
   const [fitSideCollapsed, setFitSideCollapsedRaw] = useState(() => lsGet('fitSideCollapsed') === '1'); // v5.73.0 — desktop/iPad only; remembered per device
   const setFitSideCollapsed = (v) => { lsSet('fitSideCollapsed', v ? '1' : '0'); setFitSideCollapsedRaw(v); };
   const prIndex = React.useMemo(() => prBuildIndex(fitnessLog), [fitnessLog]); // v5.17.0 PR history, derived
@@ -19655,12 +19699,6 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
     if (period==='week') return fmt(addDays(getWeekStart(d),6));
     if (period==='month') return fmt(new Date(d.getFullYear(), d.getMonth()+1, 0));
     return fmt(new Date(d.getFullYear(), 11, 31));
-  }
-  function prevPeriodEnd(period, refDate) {
-    const d = refDate || today;
-    if (period==='week') return fmt(addDays(getWeekStart(d),-1));
-    if (period==='month') return fmt(new Date(d.getFullYear(), d.getMonth(), 0));
-    return fmt(new Date(d.getFullYear()-1, 11, 31));
   }
 
   // ── Goal versioning helpers ─────────────────────────────────────────────
@@ -19736,62 +19774,11 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
     );
   }
 
-  // ── Goal CRUD ────────────────────────────────────────────────────────────
-  function addGoalVersion(exerciseId, period, target, unit, startDk, alsoIds) {
-    // v5.39.0: startDk can be this period's start or the next one's. The version that was running is closed the
-    // day before the new one starts, so earlier periods keep the target that was active then.
-    const t = parseFloat(target);
-    if (!exerciseId || !t) return;
-    const newStart = startDk || periodStart(period);
-    const prevEnd = fmt(addDays(new Date(newStart + 'T00:00:00'), -1));
-    setFitnessGoals(gs => {
-      const fam = g => g.exerciseId===exerciseId && g.period===period;
-      // anything already scheduled to start after the new one is replaced by it
-      const kept = gs.filter(g => !(fam(g) && g.startDate && g.startDate > newStart));
-      // a version already starting that day just takes the new numbers
-      if (kept.some(g => fam(g) && g.startDate===newStart)) {
-        return kept.map(g => fam(g) && g.startDate===newStart ? {...g, target:t, unit, endDate:null} : g);
-      }
-      const closed = kept.map(g => {
-        if (!fam(g)) return g;
-        const startsBefore = !g.startDate || g.startDate < newStart;
-        const stillOpen = !g.endDate || g.endDate >= newStart;
-        return startsBefore && stillOpen ? {...g, endDate: prevEnd} : g;
-      });
-      // v5.111.0: the new version keeps the extra exercises the running one counted (or the ones chosen for a brand-new goal)
-      const before = kept.filter(g => fam(g) && (!g.startDate || g.startDate < newStart))
-        .sort((a,b) => (b.startDate||'0').localeCompare(a.startDate||'0'))[0];
-      const also = alsoIds || (before && before.alsoExerciseIds) || [];
-      return [...closed, {
-        id:'fg'+Date.now(), exerciseId, period,
-        target:t, unit,
-        ...(also.length ? {alsoExerciseIds: also} : {}),
-        startDate: newStart, endDate: null,
-      }];
-    });
-  }
-
-  // v5.39.0: drop a version that has not started yet and reopen the one it was going to replace
-  function cancelUpcomingGoal(id) {
-    setFitnessGoals(gs => {
-      const up = gs.find(g => g.id===id);
-      if (!up || !up.startDate) return gs;
-      const prevEnd = fmt(addDays(new Date(up.startDate + 'T00:00:00'), -1));
-      return gs.filter(g => g.id!==id).map(g =>
-        (g.exerciseId===up.exerciseId && g.period===up.period && g.endDate===prevEnd) ? {...g, endDate:null} : g);
-    });
-  }
-
-  function editGoalInPlace(id, patch) {
-    setFitnessGoals(gs => gs.map(g => g.id===id ? {...g,...patch} : g));
-  }
-
-  function endGoal(id) {
-    setFitnessGoals(gs => gs.map(g => g.id===id ? {...g, endDate:prevPeriodEnd(g.period)} : g));
-  }
-
-  function deleteGoalVersion(id) {
-    setFitnessGoals(gs => gs.filter(g => g.id!==id));
+  // ── Goal saving (v5.118.0: every change goes through one place, with Undo) ──
+  function commitGoals(next, label) {
+    const before = fitnessGoals;
+    setFitnessGoals(next);
+    Undo.push(label, () => setFitnessGoals(before));
   }
 
   // ── Log helpers (flat: day → [exercise entries]) ────────────────────────
@@ -20081,6 +20068,12 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
       periodStartDate=new Date(now.getFullYear(),0,1); periodEndDate=new Date(now.getFullYear(),11,31);
       startDk=fmt(periodStartDate); endDk=fmt(periodEndDate);
       totalDays=365+(now.getFullYear()%4===0?1:0);
+      // v5.118.0 — a yearly goal that starts or ends mid-year is paced over its own dates
+      if ((goal.startDate && goal.startDate>startDk) || (goal.endDate && goal.endDate<endDk)) {
+        if (goal.startDate && goal.startDate>startDk) periodStartDate=parseLocal(goal.startDate);
+        if (goal.endDate && goal.endDate<endDk) periodEndDate=parseLocal(goal.endDate);
+        totalDays=Math.max(1,Math.round((periodEndDate-periodStartDate)/86400000)+1);
+      }
     }
     // Clamp to goal's own startDate/endDate
     if (goal.startDate && goal.startDate>startDk) startDk=goal.startDate;
@@ -20117,7 +20110,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
     const fromDk=todayDk>startDk?todayDk:startDk;
     const daysLeft=endDk>=fromDk?Math.round((new Date(endDk+'T00:00:00')-new Date(fromDk+'T00:00:00'))/86400000)+1:0;
     const remaining=Math.max(0,Math.round((goal.target-actual)*10)/10);
-    return {actual,periodPct,targetPace,expectedAtPace,aheadBehind,startDk,endDk,remaining,daysLeft};
+    return {actual,periodPct:Math.max(0,Math.min(100,periodPct)),targetPace,expectedAtPace,aheadBehind,startDk,endDk,remaining,daysLeft,elapsedDays};
   }
 
   // v5.27.0 — per-day (or per-week) amount needed to finish the goal in time.
@@ -20187,44 +20180,73 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
     return acc;
   },{});
 
-  // ── Goal progress bar renderer (shared across views) ────────────────────
-  function renderGoalBar(goal, refDate, showDelete) {
-    const {actual,periodPct,targetPace,expectedAtPace,aheadBehind,remaining,daysLeft}=goalProgressFull(goal,refDate);
-    const pct=Math.min(100,(actual/goal.target)*100),done=pct>=100,ahead=aheadBehind>=0;
-    const need=goalNeed(goal,{remaining,daysLeft});
+  // ── Goals card (v5.118.0: the same card on Day, Week, Month and Year) ──
+  function goalMonths(goal) {
+    return Array.from({length:12},(_,mi)=>{
+      const mStart=fmt(new Date(viewYear,mi,1)), mEnd=fmt(new Date(viewYear,mi+1,0));
+      let total=0; const days=new Set();
+      Object.entries(fitnessLog).forEach(([dk,raw])=>{
+        if (dk<mStart||dk>mEnd||(goal.startDate&&dk<goal.startDate)||(goal.endDate&&dk>goal.endDate)) return;
+        getDayExercises(dk).forEach(ex=>{
+          if (!fgGoalMatches(goal, ex, fitnessExercises)) return;
+          const done=ex.sets.filter(s=>s.done);
+          if (goal.unit==='sessions') { if (done.length) days.add(dk); }
+          else total+=fgSetsAmount(goal.unit, done);
+        });
+      });
+      return goal.unit==='sessions' ? days.size : Math.round(total*10)/10;
+    });
+  }
+  function renderGoalRow(goal) {
+    const p=goalProgressFull(goal,selectedDate);
+    const pct=Math.min(100,(p.actual/goal.target)*100), done=pct>=100;
+    const need=goalNeed(goal,p);
+    const diff=['reps','sets','sessions'].includes(goal.unit)?Math.round(Math.abs(p.aheadBehind)):Math.round(Math.abs(p.aheadBehind)*10)/10;
+    const months=fitView==='year'?goalMonths(goal):null;
+    const maxMonth=months?Math.max(...months,1):1;
     return (
-      <div key={goal.id} style={{
-        padding:'10px 12px', marginBottom:8,
-        background:'var(--surface)', borderRadius:'var(--radius-sm)',
-        border:`1px solid ${done?'var(--gold)':ahead?'var(--accent)':'var(--border)'}`,
-        boxShadow:'0 1px 3px var(--shadow)',
-      }}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:5}}>
-          <span style={{fontSize:12,fontFamily:"'DM Sans',sans-serif",fontWeight:700,color:'var(--ink)'}}>{fgGoalLabel(goal, fitnessExercises)}</span>
-          <div style={{display:'flex',gap:6,alignItems:'center'}}>
-            <span style={{fontSize:10,fontFamily:"'DM Mono',monospace",color:'var(--ink-light)',fontWeight:600}}>{actual.toLocaleString()} / {goal.target.toLocaleString()} {goal.unit}</span>
-            <span style={{fontSize:10,fontFamily:"'DM Mono',monospace",fontWeight:700,
-              padding:'1px 5px',borderRadius:3,
-              background:ahead?'var(--accent-light)':'rgba(220,74,58,0.1)',
-              color:ahead?'var(--accent)':'var(--red)'}}>
-              {ahead?'▲':'▼'}{Math.abs(Math.round(aheadBehind))}
+      <button type="button" key={goal.id} className="fg-row" data-testid="fg-row" onClick={()=>setGoalSheet({mode:'edit',id:goal.id})}>
+        <div className="fg-top">
+          <span className="fg-name">{fgGoalLabel(goal, fitnessExercises)}</span>
+          <span className="fg-num">{p.actual.toLocaleString()} / {goalAmt(goal)}</span>
+        </div>
+        <div className="fg-bar">
+          <div className={`fg-fill${done?' done':''}`} style={{width:`${pct}%`}}/>
+          {p.periodPct>0&&p.periodPct<100&&<span className="fg-tick" style={{left:`${p.periodPct}%`}}/>}
+        </div>
+        <div className="fg-sub">
+          {done ? <b className="ahead">Done 🎉</b>
+            : need.over ? <b className="behind">Ended {need.short} short</b>
+            : <>
+                {p.elapsedDays>0&&<><b className={p.aheadBehind>=0?'ahead':'behind'}>{p.aheadBehind>=0||diff===0?'On pace':`Behind by ${diff.toLocaleString()}`}</b> · </>}
+                {need.main}{need.brief?'':' to finish'}{need.impossible&&' ⚠'}
+              </>}
+        </div>
+        {months&&<div className="fg-months">
+          {months.map((v,i)=>(
+            <span key={i} className="fg-month" title={`${MONTHS[i]}: ${v.toLocaleString()}`}>
+              {v>0&&<i style={{height:Math.max(3,Math.round(v/maxMonth*36))}}/>}{MONTHS[i].slice(0,1)}
             </span>
-            {done&&<span>🎉</span>}
-          </div>
+          ))}
+        </div>}
+      </button>
+    );
+  }
+  function renderGoalsCard() {
+    const period=fitView==='year'?'year':fitView==='month'?'month':'week';
+    const list=getGoalsForPeriod(period,periodStart(period,selectedDate),periodEnd(period,selectedDate))
+      .sort((a,b)=>fgGoalLabel(a,fitnessExercises).localeCompare(fgGoalLabel(b,fitnessExercises)));
+    const current=periodStart(period,selectedDate)===periodStart(period);
+    const title=current?`Goals this ${period}`:period==='year'?`Goals in ${viewYear}`:period==='month'?`Goals in ${MONTHS[viewMonth]}`:`Goals, week of ${goalDay(periodStart('week',selectedDate))}`;
+    return (
+      <div className="fg-card" data-testid="fg-card">
+        <div className="fg-head">
+          <span className="fg-h">{title}</span>
+          <button type="button" className="fg-pill on" data-testid="fg-new" onClick={()=>setGoalSheet({mode:'new',period})}>+ New goal</button>
         </div>
-        <div className="fitness-goal-bar-bg" style={{position:'relative',height:7,borderRadius:4}}>
-          <div style={{position:'absolute',top:0,left:0,height:'100%',width:`${periodPct}%`,background:'rgba(0,0,0,0.07)',borderRadius:4,zIndex:0}}/>
-          <div className={`fitness-goal-bar-fill ${done?'done':''}`} style={{width:`${Math.min(100,pct)}%`,height:'100%',borderRadius:4,position:'relative',zIndex:1}}/>
-        </div>
-        <div style={{display:'flex',justifyContent:'space-between',marginTop:4,gap:8}}>
-          <span style={{fontSize:9,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)'}}>
-            Should be: <b style={{color:ahead?'var(--accent)':'var(--red)'}}>{goal.unit==='sessions'?Math.round(targetPace):targetPace.toLocaleString()}</b>
-          </span>
-          <span style={{fontSize:9,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)'}}>
-            On pace for: <b style={{color:'var(--ink)'}}>{goal.unit==='sessions'?Math.round(expectedAtPace):expectedAtPace.toLocaleString()}</b> / {goal.target.toLocaleString()}
-          </span>
-        </div>
-        {renderNeed(need)&&<div style={{marginTop:3,fontSize:10,fontFamily:"'DM Mono',monospace"}}>{renderNeed(need)}</div>}
+        {list.length===0&&<div className="fg-empty">No {period==='week'?'weekly':period+'ly'} goals here yet.</div>}
+        {list.map(renderGoalRow)}
+        {fitnessGoals.length>0&&<button type="button" className="fg-link" data-testid="fg-all" onClick={()=>setGoalSheet({mode:'all'})}>All goals and history</button>}
       </div>
     );
   }
@@ -20444,79 +20466,6 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
           }}>›</button>
         </div>
 
-        {/* Goals sidebar */}
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:goalsCollapsed?0:6}}>
-          <div style={{display:'flex',alignItems:'center',gap:4,cursor:'pointer'}} onClick={()=>setGoalsCollapsed(c=>!c)}>
-            <span style={{fontSize:9,color:'var(--ink-faint)'}}>{goalsCollapsed?'▸':'▾'}</span>
-            <span style={{fontSize:10,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)',textTransform:'uppercase',letterSpacing:'0.06em'}}>Goals</span>
-            {goalsCollapsed&&fitnessGoals.length>0&&<span style={{fontSize:9,fontFamily:"'DM Mono',monospace",color:'var(--accent)',fontWeight:600}}>({fitnessGoals.length})</span>}
-          </div>
-          <button className="add-btn" onClick={()=>setShowGoalManager(true)}>+</button>
-        </div>
-        {!goalsCollapsed&&(()=>{
-          // Show goals active during the current view period
-          const pStart = fitView==='year'?periodStart('year',selectedDate):fitView==='month'?periodStart('month',selectedDate):periodStart('week',selectedDate);
-          const pEnd = fitView==='year'?periodEnd('year',selectedDate):fitView==='month'?periodEnd('month',selectedDate):periodEnd('week',selectedDate);
-          const relevantPeriod = fitView==='year'?'year':fitView==='month'?'month':'week';
-          const activeGoals = fitnessGoals.filter(g=>
-            g.period===relevantPeriod &&
-            (!g.startDate||g.startDate<=pEnd) &&
-            (!g.endDate||g.endDate>=pStart)
-          );
-          const PERIOD_ORDER={week:0,month:1,year:2};
-          const groups={};
-          activeGoals.forEach(g=>{
-            const name=fgGoalLabel(g, fitnessExercises);
-            if(!groups[name]) groups[name]=[];
-            groups[name].push(g);
-          });
-          Object.values(groups).forEach(arr=>arr.sort((a,b)=>(PERIOD_ORDER[a.period]??3)-(PERIOD_ORDER[b.period]??3)));
-          return (
-            <div style={{marginBottom:8}}>
-              {activeGoals.length===0&&<div style={{fontSize:11,color:'var(--ink-faint)',fontStyle:'italic',padding:'2px 6px',marginBottom:6}}>No goals for this period — tap + to add</div>}
-              {Object.keys(groups).sort().map(name=>(
-                <div key={name} style={{marginBottom:10}}>
-                  <div style={{fontSize:10,fontFamily:"'DM Sans',sans-serif",fontWeight:700,color:'var(--ink)',marginBottom:4,paddingBottom:2,borderBottom:'1px solid var(--border)'}}>{name}</div>
-                  {groups[name].map(goal=>{
-                    const {actual,periodPct,targetPace,expectedAtPace,aheadBehind,remaining,daysLeft}=goalProgressFull(goal, selectedDate);
-                    const pct=Math.min(100,(actual/goal.target)*100),done=pct>=100,ahead=aheadBehind>=0;
-                    const need=goalNeed(goal,{remaining,daysLeft});
-                    return (
-                      <div key={goal.id} style={{marginBottom:6,padding:'6px 8px',background:'var(--surface)',borderRadius:'var(--radius-sm)',border:'1px solid var(--border)',boxShadow:'0 1px 2px var(--shadow)'}}>
-                        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:4}}>
-                          <span style={{fontSize:9,fontFamily:"'DM Mono',monospace",textTransform:'uppercase',letterSpacing:'0.05em',fontWeight:700,
-                            background:goal.period==='week'?'var(--blue-light)':goal.period==='month'?'var(--accent-light)':'var(--gold-light)',
-                            color:goal.period==='week'?'var(--blue)':goal.period==='month'?'var(--accent)':'var(--gold)',
-                            padding:'1px 5px',borderRadius:3}}>{goal.period}</span>
-                          <div style={{display:'flex',alignItems:'center',gap:4}}>
-                            <span style={{fontSize:9,fontFamily:"'DM Mono',monospace",color:ahead?'var(--accent)':'var(--red)',fontWeight:700}}>
-                              {ahead?'▲':'▼'}{Math.abs(Math.round(aheadBehind))} vs target
-                            </span>
-                            <button onClick={()=>{setGoalFocus(goal.exerciseId+'|'+goal.period);setShowGoalManager(true);}}
-                              style={{background:'none',border:'none',cursor:'pointer',fontSize:10,color:'var(--ink-faint)',padding:'0 2px',lineHeight:1}} title="Edit this goal">✏️</button>
-                          </div>
-                        </div>
-                        <div className="fitness-goal-bar-bg" style={{position:'relative',marginBottom:4}}>
-                          <div style={{position:'absolute',top:0,left:0,height:'100%',width:`${periodPct}%`,background:'rgba(0,0,0,0.08)',borderRadius:3,zIndex:0}}/>
-                          <div className={`fitness-goal-bar-fill ${done?'done':''}`} style={{width:`${Math.min(100,pct)}%`,position:'relative',zIndex:1}}/>
-                        </div>
-                        <div style={{fontSize:9,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)',lineHeight:1.6}}>
-                          <div>{actual.toLocaleString()} / {goal.target.toLocaleString()} {goal.unit} · {periodPct}% thru {goal.period}{done&&' 🎉'}</div>
-                          <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
-                            <span style={{color:'var(--ink-light)'}}>should be: <b style={{color:ahead?'var(--accent)':'var(--red)'}}>{targetPace.toLocaleString()}</b></span>
-                            <span>on pace for: <b style={{color:'var(--ink)'}}>{expectedAtPace.toLocaleString()}</b></span>
-                          </div>
-                          {renderNeed(need)&&<div style={{marginTop:1}}>{renderNeed(need)}</div>}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          );
-        })()}
-
         <div style={{borderTop:'1px solid var(--border)',marginTop:8,paddingTop:8}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}>
             <span style={{fontSize:10,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)',textTransform:'uppercase',letterSpacing:'0.06em'}}>Exercise Library</span>
@@ -20593,6 +20542,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
             <div style={{display:'flex',flexDirection:'column',gap:12}}>
               {exs.length===0&&<div style={{textAlign:'center',padding:'40px 20px',color:'var(--ink-faint)',fontSize:13,fontStyle:'italic'}}>No exercises logged.<br/><span style={{fontSize:11}}>Tap "+ Exercise" to start.</span></div>}
               {exs.map(ex=>renderExerciseBlock(dateKey,ex,true))}
+              {renderGoalsCard()}
               {coarse&&exs.length>0&&<button type="button" className="fp-toggle" data-testid="fit-numpad-toggle" onClick={()=>setPadOff(padOn)}>Number pad: {padOn?'on':'off'} · tap to turn {padOn?'off':'on'}</button>}
               {numpad&&padOn&&<div aria-hidden="true" style={{height:480}}/>}
             </div>
@@ -20662,25 +20612,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
               </div>
             );
           })()}
-          {(()=>{
-            const pStart=periodStart('week',selectedDate),pEnd=periodEnd('week',selectedDate);
-            const wGoals=getGoalsForPeriod('week',pStart,pEnd);
-            if(!wGoals.length) return null;
-            const isCurrentWeek=fmt(getWeekStart(today))===fmt(getWeekStart(selectedDate));
-            const elapsedPct=isCurrentWeek?Math.round((weekDays.filter(d=>d<=today).length/7)*100):
-              selectedDate<today?100:0;
-            return (
-              <div style={{background:'var(--paper)',borderRadius:'var(--radius-md)',border:'1px solid var(--border)',padding:'12px 16px',marginTop:4}}>
-                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
-                  <span style={{fontSize:10,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)',textTransform:'uppercase',letterSpacing:'0.06em'}}>
-                    Weekly Goals — {elapsedPct}% of week elapsed
-                  </span>
-                  <button className="add-btn" onClick={()=>setShowGoalManager(true)} title="Manage goals">+</button>
-                </div>
-                {wGoals.map(goal=>renderGoalBar(goal,selectedDate,false))}
-              </div>
-            );
-          })()}
+          {renderGoalsCard()}
         </>)}
 
         {/* MONTH VIEW */}
@@ -20726,136 +20658,18 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
               })}
             </div>
           </div>
-          {(()=>{
-            const pStart=periodStart('month',selectedDate),pEnd=periodEnd('month',selectedDate);
-            const mGoals=getGoalsForPeriod('month',pStart,pEnd);
-            if(!mGoals.length) return null;
-            const isCurrentMonth=viewYear===today.getFullYear()&&viewMonth===today.getMonth();
-            const monthElapsedPct=isCurrentMonth?Math.round(Math.min(today.getDate(),daysInMonth)/daysInMonth*100):
-              selectedDate<today?100:0;
-            return (
-              <div style={{background:'var(--paper)',borderRadius:'var(--radius-md)',border:'1px solid var(--border)',padding:'12px 16px',marginTop:12}}>
-                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
-                  <span style={{fontSize:10,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)',textTransform:'uppercase',letterSpacing:'0.06em'}}>
-                    Monthly Goals — {monthElapsedPct}% of month elapsed
-                  </span>
-                  <button className="add-btn" onClick={()=>setShowGoalManager(true)} title="Manage goals">+</button>
-                </div>
-                {mGoals.map(goal=>renderGoalBar(goal,selectedDate,false))}
-              </div>
-            );
-          })()}
+          {renderGoalsCard()}
         </>)}
 
         {/* YEAR VIEW */}
         {fitView==='year'&&(()=>{
-          const pStart=periodStart('year',selectedDate),pEnd=periodEnd('year',selectedDate);
-          const yGoals=getGoalsForPeriod('year',pStart,pEnd);
-          const totalDaysInYear=365+(viewYear%4===0?1:0);
-          const isCurrentYear=viewYear===today.getFullYear();
-          const isFutureYear=viewYear>today.getFullYear();
-          const dayOfYear=isCurrentYear?Math.floor((today-new Date(viewYear,0,1))/86400000)+1:
-            isFutureYear?0:totalDaysInYear;
-          const yearPct=isCurrentYear?Math.round((dayOfYear/totalDaysInYear)*100):isFutureYear?0:100;
+          const totalDaysInYear=Math.round((new Date(viewYear+1,0,1)-new Date(viewYear,0,1))/86400000);
+          const isCurrentYear=viewYear===today.getFullYear(), isFutureYear=viewYear>today.getFullYear();
+          const dayOfYear=isCurrentYear?Math.round((today-new Date(viewYear,0,1))/86400000)+1:isFutureYear?0:totalDaysInYear;
           return (
-            <div style={{display:'flex',flexDirection:'column',gap:16}}>
-              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-                <div style={{fontSize:11,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)'}}>{viewYear} · {yearPct}% elapsed · {dayOfYear} of {totalDaysInYear} days</div>
-                <button className="add-btn" onClick={()=>setShowGoalManager(true)} title="Manage goals">+</button>
-              </div>
-              {yGoals.length===0&&(
-                <div style={{textAlign:'center',padding:'40px 20px',color:'var(--ink-faint)',fontSize:13,fontStyle:'italic'}}>
-                  No yearly goals set.<br/><span style={{fontSize:11}}>Tap + above to add one.</span>
-                </div>
-              )}
-              {yGoals.map(goal=>{
-                const {actual,periodPct,targetPace,expectedAtPace,aheadBehind,remaining,daysLeft}=goalProgressFull(goal,selectedDate);
-                const pct=Math.min(100,(actual/goal.target)*100),done=pct>=100,ahead=aheadBehind>=0;
-                const need=goalNeed(goal,{remaining,daysLeft});
-                // Build monthly breakdown
-                const monthlyData=Array.from({length:12},(_,mi)=>{
-                  const mStart=fmt(new Date(viewYear,mi,1)),mEnd=fmt(new Date(viewYear,mi+1,0));
-                  let mTotal=0;
-                  Object.entries(fitnessLog).forEach(([dk,raw])=>{
-                    if(dk<mStart||dk>mEnd) return;
-                    const exList=(raw&&raw[0]&&Array.isArray(raw[0].exercises))?raw.flatMap(w=>w.exercises||[]):(raw||[]);
-                    exList.forEach(ex=>{
-                      if(!fgGoalMatches(goal, ex, fitnessExercises)) return;
-                      ex.sets.filter(s=>s.done).forEach(s=>{
-                        if(goal.unit==='sets') mTotal+=1;
-                        else if(goal.unit==='reps') mTotal+=parseFloat(s.reps)||0;
-                        else mTotal+=(parseFloat(s.reps)||0)*(parseFloat(s.weight)||0);
-                      });
-                    });
-                  });
-                  return Math.round(mTotal);
-                });
-                const maxMonth=Math.max(...monthlyData,1);
-                const monthlyTarget=Math.round(goal.target/12);
-                return (
-                  <div key={goal.id} style={{background:'var(--paper)',borderRadius:'var(--radius-lg)',border:'1px solid var(--border)',padding:'16px',boxShadow:'0 1px 4px var(--shadow)'}}>
-                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
-                      <div>
-                        <div style={{fontSize:15,fontFamily:"'DM Sans',sans-serif",fontWeight:700,color:'var(--ink)'}}>{fgGoalLabel(goal, fitnessExercises)}</div>
-                        <div style={{fontSize:11,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)',marginTop:2}}>
-                          Goal: {goal.target.toLocaleString()} {goal.unit} in {viewYear}
-                        </div>
-                      </div>
-                      <div style={{textAlign:'right'}}>
-                        <div style={{fontSize:20,fontFamily:"'Playfair Display',serif",fontWeight:700,color:done?'var(--gold)':ahead?'var(--accent)':'var(--red)'}}>
-                          {Math.round(pct)}%
-                        </div>
-                        <div style={{fontSize:10,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)'}}>
-                          {actual.toLocaleString()} / {goal.target.toLocaleString()} {goal.unit}
-                        </div>
-                      </div>
-                    </div>
-                    {/* Overall progress bar */}
-                    <div className="fitness-goal-bar-bg" style={{position:'relative',height:10,borderRadius:5,marginBottom:4}}>
-                      <div style={{position:'absolute',top:0,left:0,height:'100%',width:`${periodPct}%`,background:'rgba(0,0,0,0.08)',borderRadius:5,zIndex:0}}/>
-                      <div className={`fitness-goal-bar-fill ${done?'done':''}`} style={{width:`${Math.min(100,pct)}%`,height:'100%',borderRadius:5,position:'relative',zIndex:1}}/>
-                    </div>
-                    <div style={{display:'flex',justifyContent:'space-between',marginBottom:renderNeed(need)?4:16,fontSize:9,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)'}}>
-                      <span>Should be at: <b style={{color:ahead?'var(--accent)':'var(--red)'}}>{targetPace.toLocaleString()}</b></span>
-                      <span>On pace for: <b style={{color:'var(--ink)'}}>{expectedAtPace.toLocaleString()}</b></span>
-                    </div>
-                    {renderNeed(need)&&<div style={{marginBottom:16,fontSize:10,fontFamily:"'DM Mono',monospace"}}>{renderNeed(need)}</div>}
-                    {/* Monthly bar chart */}
-                    <div style={{fontSize:9,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)',marginBottom:6,textTransform:'uppercase',letterSpacing:'0.05em'}}>Monthly breakdown</div>
-                    <div style={{display:'flex',gap:3,alignItems:'flex-end',height:60}}>
-                      {monthlyData.map((val,mi)=>{
-                        const barH=Math.max(2,Math.round((val/maxMonth)*56));
-                        const isFuture=new Date(viewYear,mi+1,0)>today;
-                        const isCurrentMonth=mi===today.getMonth()&&viewYear===today.getFullYear();
-                        return (
-                          <div key={mi} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:2}}>
-                            <div style={{fontSize:8,fontFamily:"'DM Mono',monospace",color:val>monthlyTarget?'var(--accent)':'var(--ink-faint)',fontWeight:val>0?700:400,lineHeight:1}}>
-                              {val>0?val:''}
-                            </div>
-                            <div style={{width:'100%',height:barH,
-                              background:isFuture?'var(--cream)':isCurrentMonth?'var(--accent)':val>=monthlyTarget?'var(--teal)':'var(--blue)',
-                              borderRadius:'2px 2px 0 0',position:'relative'}}>
-                              {/* Target line */}
-                              {monthlyTarget>0&&(
-                                <div style={{position:'absolute',bottom:`${Math.round((monthlyTarget/maxMonth)*56)-barH}px`,left:0,right:0,height:1,background:'rgba(203,146,56,0.6)',}}/>
-                              )}
-                            </div>
-                            <div style={{fontSize:7,fontFamily:"'DM Mono',monospace",color:isCurrentMonth?'var(--accent)':'var(--ink-faint)',fontWeight:isCurrentMonth?700:400}}>
-                              {MONTHS[mi].slice(0,1)}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div style={{fontSize:8,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)',marginTop:4,display:'flex',alignItems:'center',gap:6}}>
-                      <span style={{display:'inline-flex',alignItems:'center',gap:2}}><span style={{width:8,height:8,background:'var(--teal)',borderRadius:1,display:'inline-block'}}/>≥monthly target</span>
-                      <span style={{display:'inline-flex',alignItems:'center',gap:2}}><span style={{width:8,height:8,background:'var(--blue)',borderRadius:1,display:'inline-block'}}/>below target</span>
-                      <span style={{display:'inline-flex',alignItems:'center',gap:2}}><span style={{width:8,height:1,background:'rgba(203,146,56,0.6)',display:'inline-block'}}/>monthly target</span>
-                    </div>
-                    {goal.endDate&&<div style={{fontSize:9,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)',marginTop:8}}>Ends: {goal.endDate}</div>}
-                  </div>
-                );
-              })}
+            <div style={{display:'flex',flexDirection:'column',gap:8}}>
+              <div style={{fontSize:11,fontFamily:"'DM Mono',monospace",color:'var(--ink-faint)'}}>{viewYear} · {Math.round(dayOfYear/totalDaysInYear*100)}% elapsed · {dayOfYear} of {totalDaysInYear} days</div>
+              {renderGoalsCard()}
             </div>
           );
         })()}
@@ -20887,10 +20701,9 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
           allowDot={f === 'weight' || f === 'dist'} step={PAD_STEP[f]} onStep={onStep} chips={chips} onKey={padPress}
           onDone={() => setNumpad(null)} onAddSet={() => addSetAndFocus(numpad.dk, ex)} onKeyboard={() => setPadOff(true)} />;
       })()}
-      {showGoalManager&&<GoalManager goals={fitnessGoals} exercises={fitnessExercises} focusKey={goalFocus}
-        onAddVersion={addGoalVersion} onEdit={editGoalInPlace} onEnd={endGoal} onDelete={deleteGoalVersion}
-        onCancelUpcoming={cancelUpcomingGoal} periodStart={periodStart}
-        onClose={()=>{setShowGoalManager(false);setGoalFocus(null);}}/>}
+      {goalSheet&&<FitGoalSheet key={goalSheet.mode+(goalSheet.id||'')} sheet={goalSheet} setSheet={setGoalSheet}
+        goals={fitnessGoals} exercises={fitnessExercises} viewDate={selectedDate} commit={commitGoals}
+        periodStart={periodStart} periodEnd={periodEnd} progress={goalProgressFull} need={goalNeed}/>}
     </div>
   );
 }
@@ -20898,313 +20711,320 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
 
 
 // ─────────────────────────────────────────────
-// GOAL MANAGER — add/edit/end fitness goals
-// v5.39.0: one collapsed row per goal (exercise + period). Opened from a goal's pencil it expands that goal;
-// older targets sit under "History", ended goals under "Show ended goals". "Change target…" starts a new
-// version (this period or next) so past weeks keep the target that was active then.
+// FITNESS GOALS — data rules and the new / edit sheet (v5.118.0)
+// A goal "family" is one exercise + one period. Its records never share a date: saving one that would overlap
+// shows exactly what happens to the others and waits for a confirm. Records keep the same shape as before.
 // ─────────────────────────────────────────────
+// ── FITNESS GOAL RULES (v5.118.0) ──
 const GOAL_UNIT_LABEL = { distance: 'mi', volume: 'lbs' };
+const GOAL_UNITS = [['reps', 'Reps'], ['sets', 'Sets'], ['volume', 'Volume (lbs)'], ['distance', 'Distance (mi)'], ['sessions', 'Sessions']];
+const GOAL_EVERY = { week: 'Weekly', month: 'Monthly', year: 'Yearly' };
 function goalAmt(g) { return Number(g.target).toLocaleString() + ' ' + (GOAL_UNIT_LABEL[g.unit] || g.unit); }
 function goalDay(dk) {
   if (!dk) return '';
   const d = new Date(dk + 'T00:00:00');
   return MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + (d.getFullYear() !== new Date().getFullYear() ? ', ' + d.getFullYear() : '');
 }
-function goalRange(g) { return (g.startDate ? goalDay(g.startDate) : 'start') + ' – ' + (g.endDate ? goalDay(g.endDate) : 'now'); }
-const GOAL_UNITS = [['reps', 'Reps'], ['sets', 'Sets'], ['volume', 'Volume (lbs)'], ['distance', 'Distance (mi)'], ['sessions', 'Sessions']];
+function goalRange(g) { return (g.startDate ? goalDay(g.startDate) : 'Start') + ' – ' + (g.endDate ? goalDay(g.endDate) : 'ongoing'); }
+function fgSetsAmount(unit, done) {
+  if (unit === 'sets') return done.length;
+  if (unit === 'reps') return done.reduce((a, s) => a + (parseFloat(s.reps) || 0), 0);
+  if (unit === 'distance') return done.reduce((a, s) => a + (parseFloat(s.dist) || 0), 0);
+  return done.reduce((a, s) => a + (parseFloat(s.reps) || 0) * (parseFloat(s.weight) || 0), 0);
+}
+function fgShift(dk, n) { return fmtLocal(addDays(parseLocal(dk), n)); }
+// Weekly and monthly goals always cover whole weeks / months. Yearly goals keep the exact dates typed.
+function fgSnap(period, start, end) {
+  const snap = (dk, last) => {
+    const d = dk && parseLocal(dk);
+    if (!d) return dk || '';
+    if (period === 'week') return fmtLocal(addDays(getWeekStart(d), last ? 6 : 0));
+    if (period === 'month') return fmtLocal(new Date(d.getFullYear(), d.getMonth() + (last ? 1 : 0), last ? 0 : 1));
+    return dk;
+  };
+  return { start: snap(start, false), end: snap(end, true) };
+}
+// What saving `draft` does to the other goals of the same exercise + period. Nothing here writes anything.
+// changes[].type: 'trim' (ends earlier) | 'split' (pauses, then carries on) | 'push' (starts later) | 'remove'
+function fgPlan(goals, draft, selfId, newId) {
+  const s = draft.startDate || '0000-00-00', e = draft.endDate || '9999-99-99';
+  const next = [], changes = [];
+  goals.forEach(g => {
+    if (g.id === selfId) return;
+    // A yearly goal saved without a start date, but with an end, is that year's goal.
+    const gs = g.startDate || (g.period === 'year' && g.endDate ? g.endDate.slice(0, 4) + '-01-01' : '0000-00-00'), ge = g.endDate || '9999-99-99';
+    if (g.exerciseId !== draft.exerciseId || g.period !== draft.period || ge < s || gs > e || ge < gs) { next.push(g); return; }
+    const before = gs < s, after = ge > e;
+    // Weekly / monthly: a dated goal inside a repeating one is a temporary change. Yearly: an open-ended one just ends.
+    if (before && after && !(draft.period === 'year' && !g.endDate)) {
+      next.push({ ...g, endDate: fgShift(s, -1) }, { ...g, id: newId(), startDate: fgShift(e, 1) });
+      changes.push({ type: 'split', goal: g, end: fgShift(s, -1), start: fgShift(e, 1) });
+    } else if (before) {
+      next.push({ ...g, endDate: fgShift(s, -1) });
+      changes.push({ type: 'trim', goal: g, end: fgShift(s, -1) });
+    } else if (after) {
+      next.push({ ...g, startDate: fgShift(e, 1) });
+      changes.push({ type: 'push', goal: g, start: fgShift(e, 1) });
+    } else {
+      changes.push({ type: 'remove', goal: g });
+    }
+  });
+  const at = goals.findIndex(g => g.id === selfId);
+  next.splice(at < 0 ? next.length : Math.min(at, next.length), 0, draft);
+  return { next, changes };
+}
+// ── END FITNESS GOAL RULES ──
 
-function GoalFamilyRow({ fam, ended, exercises, isOpen, autoScroll, onToggle, thisStart, nextStart, onAddVersion, onEdit, onEnd, onDelete, onCancelUpcoming }) {
-  const { exerciseId, period, versions, cur, up } = fam;
-  const shown = cur || up || versions[0];
-  const [tgt, setTgt] = useState(String(shown.target));
-  const [unit, setUnit] = useState(shown.unit);
-  const [endDate, setEndDate] = useState(shown.endDate || '');
-  const [warn, setWarn] = useState(false);
-  const [changing, setChanging] = useState(false);
-  const [newTgt, setNewTgt] = useState('');
-  const [when, setWhen] = useState('now');
-  const [histOpen, setHistOpen] = useState(false);
-  const [confirmDel, setConfirmDel] = useState(null);
-  const ref = useRef();
+function FgSheetShell({ title, onClose, children }) {
+  return ReactDOM.createPortal(
+    <div className="fxc-scrim" style={{ zIndex: 9999 }} data-testid="fg-scrim" onClick={onClose}>
+      <div className="fxc-sheet fg-sheet" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
+        <div className="ft-grab" />
+        <div className="fg-title"><span>{title}</span><button type="button" className="fg-x" aria-label="Close" data-testid="fg-close" onClick={onClose}>✕</button></div>
+        {children}
+      </div>
+    </div>, document.body);
+}
 
-  useEffect(() => { if (autoScroll && ref.current) ref.current.scrollIntoView({ block: 'center' }); }, []);
-  // Re-sync the fields when the version being shown changes (after a Save or a new version)
+function FitGoalSheet({ sheet, setSheet, goals, exercises, viewDate, commit, periodStart, periodEnd, progress, need }) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const todayDk = fmtLocal(today);
+  const editing = sheet.mode === 'edit' ? goals.find(g => g.id === sheet.id) : null;
+  const newId = () => 'fg' + Date.now() + Math.random().toString(36).slice(2, 6);
+
+  // Dates that "this / next <period>" fill in. Yearly goals end with the year; weekly and monthly keep going.
+  function datesFor(per, which) {
+    const d = which === 'this' ? today : per === 'week' ? addDays(today, 7)
+      : per === 'month' ? new Date(today.getFullYear(), today.getMonth() + 1, 1) : new Date(today.getFullYear() + 1, 0, 1);
+    return { start: periodStart(per, d), end: per === 'year' ? periodEnd(per, d) : '' };
+  }
+  function firstWhen(per) {
+    const viewed = periodStart(per, viewDate);
+    if (viewed === datesFor(per, 'this').start) return { when: 'this', ...datesFor(per, 'this') };
+    if (viewed === datesFor(per, 'next').start) return { when: 'next', ...datesFor(per, 'next') };
+    return { when: 'custom', start: viewed, end: per === 'year' ? periodEnd(per, viewDate) : '' };
+  }
+
+  const [f, setF] = useState(() => {
+    if (editing) return { exId: editing.exerciseId, period: editing.period, unit: editing.unit, target: String(editing.target),
+      start: editing.startDate || '', end: editing.endDate || '', also: editing.alsoExerciseIds || [], when: 'custom' };
+    const per = sheet.period || 'week';
+    return { exId: '', period: per, unit: 'reps', target: '', also: [], ...firstWhen(per) };
+  });
+  const set = patch => { setF(x => ({ ...x, ...patch })); setErr(''); };
+  const [err, setErr] = useState('');
+  const [picking, setPicking] = useState(false);
+  const [search, setSearch] = useState('');
+  const [applyFrom, setApplyFrom] = useState('this');
+  const [confirm, setConfirm] = useState(null);   // 'delete' | 'end'
+  const [showEnded, setShowEnded] = useState(false);
+  const close = () => setSheet(null);
+
   useEffect(() => {
-    setTgt(String(shown.target)); setUnit(shown.unit); setEndDate(shown.endDate || ''); setWarn(false);
-  }, [shown.id, shown.target, shown.unit, shown.endDate]);
+    const h = e => { if (e.key === 'Escape' && !confirm) setSheet(null); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [confirm]);
 
-  const alsoIds = shown.alsoExerciseIds || [];
-  const setAlso = ids => onEdit(shown.id, { alsoExerciseIds: ids.length ? ids : undefined });
-  const dirty = parseFloat(tgt) !== shown.target || unit !== shown.unit || endDate !== (shown.endDate || '');
-  const past = versions.filter(v => v.id !== shown.id && !(up && v.id === up.id));
-  const inp = { fontSize: 12, fontFamily: "'DM Mono',monospace", border: '1px solid var(--border)', borderRadius: 4, padding: '3px 6px', outline: 'none', background: 'var(--surface)', color: 'var(--ink)', boxSizing: 'border-box' };
-  const btn = { background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '3px 9px', cursor: 'pointer', fontSize: 11, color: 'var(--ink-light)', fontFamily: "'DM Sans',sans-serif" };
-  const btnMain = { ...btn, background: 'var(--accent)', border: 'none', color: 'white', fontWeight: 600 };
-  const nounCap = period.charAt(0).toUpperCase() + period.slice(1);
+  const listRow = g => (
+    <button type="button" key={g.id} className="fg-opt" data-testid="fg-version" onClick={() => setSheet({ mode: 'edit', id: g.id })}>
+      <span><b>{fgGoalLabel(g, exercises)}</b> · {GOAL_EVERY[g.period]} {goalAmt(g)}</span>
+      <small>{goalRange(g)}</small>
+    </button>
+  );
+  const byName = (a, b) => fgGoalLabel(a, exercises).localeCompare(fgGoalLabel(b, exercises)) || (b.startDate || '').localeCompare(a.startDate || '');
 
-  function save() {
-    const t = parseFloat(tgt);
-    if (!t) return;
-    if (t !== shown.target || unit !== shown.unit) { setWarn(true); return; }   // changing the number rewrites every period this version covered
-    onEdit(shown.id, { endDate: endDate || null });
-  }
-  function applyAll() {
-    onEdit(shown.id, { target: parseFloat(tgt), unit, endDate: endDate || null });
-    setWarn(false);
-  }
-  function startNew() {
-    const t = parseFloat(newTgt);
-    if (!t) return;
-    onAddVersion(exerciseId, period, t, shown.unit, when === 'next' ? nextStart : thisStart, shown.alsoExerciseIds);
-    setChanging(false); setNewTgt(''); setWhen('now');
-  }
-  function endIt() {
-    if (up) onDelete(up.id);
-    onEnd(shown.id);
-  }
-  function delBtn(id) {
-    const c = confirmDel === id;
+  if (sheet.mode === 'all') {
+    const live = goals.filter(g => !g.endDate || g.endDate >= todayDk).sort(byName);
+    const ended = goals.filter(g => g.endDate && g.endDate < todayDk).sort(byName);
     return (
-      <button onClick={() => { if (c) { onDelete(id); setConfirmDel(null); } else setConfirmDel(id); }}
-        onMouseLeave={() => setConfirmDel(null)}
-        style={{ background: c ? 'var(--red)' : 'none', color: c ? 'white' : 'var(--ink-faint)', border: 'none', borderRadius: c ? 4 : 0,
-          cursor: 'pointer', fontSize: c ? 10 : 13, padding: c ? '2px 5px' : '0 2px', fontFamily: "'DM Sans',sans-serif" }}>
-        {c ? 'Delete?' : '✕'}
-      </button>
+      <FgSheetShell title="All fitness goals" onClose={close}>
+        <div className="fg-label">Current and upcoming</div>
+        {live.length ? <div className="fg-list" style={{ maxHeight: 'none' }}>{live.map(listRow)}</div> : <div className="fg-empty">None.</div>}
+        {ended.length > 0 && <button type="button" className="fg-link" onClick={() => setShowEnded(v => !v)}>{showEnded ? 'Hide' : 'Show'} ended ({ended.length})</button>}
+        {showEnded && <div className="fg-list" style={{ maxHeight: 'none' }}>{ended.map(listRow)}</div>}
+      </FgSheetShell>
     );
   }
-  const histList = (list) => list.map(v => (
-    <div key={v.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0', borderBottom: '1px solid var(--border)', fontSize: 11 }}>
-      <span style={{ fontFamily: "'DM Mono',monospace", fontWeight: 600, color: 'var(--ink)' }}>{goalAmt(v)}</span>
-      <span style={{ flex: 1, textAlign: 'right', fontFamily: "'DM Mono',monospace", fontSize: 10, color: 'var(--ink-faint)' }}>{goalRange(v)}</span>
-      {delBtn(v.id)}
-    </div>
-  ));
+  if (sheet.mode === 'edit' && !editing) return null;
 
-  const summary = ended
-    ? `${goalAmt(shown)} · ended ${goalDay(shown.endDate)}`
-    : (!cur && up) ? `starts ${goalDay(up.startDate)} · ${goalAmt(up)}`
-    : goalAmt(shown) + (up ? ` → ${goalAmt(up)}` : '');
+  const noun = f.period;
+  const thisStart = periodStart(f.period), nextStart = datesFor(f.period, 'next').start;
+  const amountChanged = !!editing && (parseFloat(f.target) !== editing.target || f.unit !== editing.unit);
+  const datesChanged = !!editing && (f.start !== (editing.startDate || '') || f.end !== (editing.endDate || ''));
+  // A new number on a goal that already has earlier weeks behind it: ask where it starts applying.
+  const askFrom = amountChanged && !datesChanged && (editing.startDate || '') < thisStart && (!editing.endDate || editing.endDate >= thisStart);
+  const from = askFrom && applyFrom !== 'all' ? (applyFrom === 'next' ? nextStart : thisStart) : null;
+  const fromOk = !from || !editing.endDate || from <= editing.endDate;
+
+  const base = {
+    exerciseId: f.exId, period: f.period, target: parseFloat(f.target), unit: f.unit,
+    ...(f.also.length ? { alsoExerciseIds: f.also } : {}),
+  };
+  const draft = from
+    ? { ...base, id: 'fg-draft', startDate: from, endDate: f.end || null }
+    : { ...base, id: editing ? editing.id : 'fg-draft', ...(f.start ? { startDate: f.start } : {}), endDate: f.end || null };
+  const badDates = (!editing && !f.start) || (f.start && f.end && f.end < f.start);
+  const ready = !!f.exId && parseFloat(f.target) > 0 && !badDates && fromOk;
+  let n = 0;
+  const plan = ready ? fgPlan(goals, draft, from ? null : draft.id, () => 'fg-split-' + (n++)) : { next: goals, changes: [] };
+  // "From this week on" is the change asked for, so ending the old target there is not a clash worth warning about.
+  const clashes = plan.changes.filter(c => !(from && c.goal.id === editing.id && c.type === 'trim'));
+
+  function save() {
+    if (!f.exId) return setErr('Choose an exercise.');
+    if (!(parseFloat(f.target) > 0)) return setErr('Enter a target above zero.');
+    if (!editing && !f.start) return setErr('Pick a start date.');
+    if (badDates) return setErr('The end date is before the start date.');
+    if (!fromOk) return setErr(`This goal ends before next ${noun}. Change the end date first.`);
+    // Only a new goal, a new number or new dates may touch other goals; anything else changes this record alone.
+    const next = editing && !amountChanged && !datesChanged ? goals.map(g => g.id === editing.id ? draft : g)
+      : plan.next.map(g => (g.id === 'fg-draft' || String(g.id).startsWith('fg-split-')) ? { ...g, id: newId() } : g);
+    commit(next, `${editing ? 'Saved' : 'Added'} ${GOAL_EVERY[f.period].toLowerCase()} goal: ${fgGoalName(f.exId, exercises)}`);
+    close();
+  }
+
+  const family = editing ? goals.filter(g => g.id !== editing.id && g.exerciseId === editing.exerciseId && g.period === editing.period).sort(byName) : [];
+  const running = editing && (!editing.endDate || editing.endDate >= todayDk);
+  const upcoming = editing && editing.startDate && editing.startDate > todayDk;
+  // Deleting a not-yet-started change to a weekly / monthly target puts the old target back on.
+  const resumes = upcoming && editing.period !== 'year' && !editing.endDate
+    ? goals.find(g => g.exerciseId === editing.exerciseId && g.period === editing.period && g.endDate === fgShift(editing.startDate, -1)) : null;
+  const canEnd = running && (editing.startDate || '') < periodStart(editing.period);
+  function doDelete() {
+    commit(goals.filter(g => g.id !== editing.id).map(g => resumes && g.id === resumes.id ? { ...g, endDate: null } : g), 'Deleted goal');
+    close();
+  }
+  function doEnd() {
+    const endDate = fgShift(periodStart(editing.period), -1);
+    commit(goals.map(g => g.id === editing.id ? { ...g, endDate } : g), 'Ended goal');
+    close();
+  }
+
+  const q = search.trim().toLowerCase();
+  const options = [
+    ...ruleSubs(exercises).map(name => ({ id: 'sub:' + ruleSubKey(name), name: name + ' (all)', hint: 'whole group' })),
+    ...[...exercises].sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(e => ({ id: e.id, name: e.name, hint: e.category })),
+  ].filter(o => !q || o.name.toLowerCase().includes(q));
+
+  let stats = null;
+  if (editing) {
+    const p = progress(editing, viewDate), nd = need(editing, p);
+    const show = v => (['reps', 'sets', 'sessions'].includes(editing.unit) ? Math.round(v) : v).toLocaleString();
+    stats = (
+      <div className="fg-stats">
+        <div className="fg-stat">Done this {noun}<b>{p.actual.toLocaleString()} of {goalAmt(editing)}</b></div>
+        <div className="fg-stat">Should be at<b>{show(p.targetPace)}</b></div>
+        <div className="fg-stat">On pace for<b>{show(p.expectedAtPace)}</b></div>
+        <div className="fg-stat">{nd.done ? 'Status' : nd.over ? 'Ended' : `${p.daysLeft} days left`}<b>{nd.done ? 'Done 🎉' : nd.over ? nd.short + ' short' : nd.main}</b></div>
+      </div>
+    );
+  }
+
+  const dateText = g => fgGoalLabel(g, exercises) + ' ' + goalAmt(g) + ' (' + goalRange(g) + ')';
+  const when = w => { const d = datesFor(f.period, w); set({ when: w, start: d.start, end: d.end }); };
+  const setDate = (key, v) => {
+    const sn = fgSnap(f.period, key === 'start' ? v : f.start, key === 'end' ? v : f.end);
+    set({ [key]: sn[key], when: 'custom' });
+  };
 
   return (
-    <div ref={ref} style={{ border: `1px solid ${isOpen ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 'var(--radius-sm)', marginBottom: 6, background: 'var(--surface)' }}>
-      <div onClick={onToggle} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', cursor: 'pointer' }}>
-        <span style={{ fontSize: 10, color: 'var(--ink-faint)', width: 8, flexShrink: 0 }}>{isOpen ? '▾' : '▸'}</span>
-        <span style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 700, color: ended ? 'var(--ink-light)' : 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fam.name}</span>
-        <span style={{ fontSize: 9, fontFamily: "'DM Mono',monospace", textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, flexShrink: 0,
-          background: period === 'week' ? 'var(--blue-light)' : period === 'month' ? 'var(--accent-light)' : 'var(--gold-light)',
-          color: period === 'week' ? 'var(--blue)' : period === 'month' ? 'var(--accent)' : 'var(--gold)', padding: '1px 5px', borderRadius: 3 }}>{period}</span>
-        <span style={{ fontSize: 11, fontFamily: "'DM Mono',monospace", color: 'var(--ink-light)', flexShrink: 0 }}>{summary}</span>
+    <FgSheetShell title={editing ? fgGoalLabel(editing, exercises) : 'New goal'} onClose={close}>
+      {editing && <div className="fg-sub">{GOAL_EVERY[f.period]} goal · {goalRange(editing)}</div>}
+      {stats}
+
+      {!editing && <>
+        <div className="fg-label">Exercise</div>
+        {!picking && f.exId
+          ? <div className="fg-pills"><span className="fg-pill on" style={{ display: 'inline-flex', alignItems: 'center' }}>{fgGoalName(f.exId, exercises)}</span><button type="button" className="fg-pill" onClick={() => setPicking(true)}>Change</button></div>
+          : <>
+              <input className="fg-input" data-testid="fg-search" placeholder="Search exercises…" value={search} onChange={e => setSearch(e.target.value)} />
+              <div className="fg-list">
+                {options.map(o => <button type="button" key={o.id} className="fg-opt" data-testid="fg-ex" onClick={() => { set({ exId: o.id, also: f.also.filter(x => x !== o.id) }); setPicking(false); setSearch(''); }}><span>{o.name}</span><small>{o.hint}</small></button>)}
+                {options.length === 0 && <div className="fg-empty" style={{ padding: 12 }}>{exercises.length ? 'No match.' : 'Add exercises to the library first.'}</div>}
+              </div>
+            </>}
+        <div className="fg-label">Every</div>
+        <div className="fg-pills">
+          {['week', 'month', 'year'].map(per => <button type="button" key={per} className={`fg-pill${f.period === per ? ' on' : ''}`} data-testid={'fg-per-' + per}
+            onClick={() => { const w = f.when === 'next' ? 'next' : 'this'; set({ period: per, when: w, ...datesFor(per, w) }); }}>{per[0].toUpperCase() + per.slice(1)}</button>)}
+        </div>
+      </>}
+
+      <div className="fg-label">Target per {noun}</div>
+      <input className="fg-input" data-testid="fg-target" type="number" inputMode="decimal" min="0" placeholder="Amount" value={f.target} onChange={e => set({ target: e.target.value })} />
+      <div className="fg-pills" style={{ marginTop: 8 }}>
+        {GOAL_UNITS.map(([v, l]) => <button type="button" key={v} className={`fg-pill${f.unit === v ? ' on' : ''}`} onClick={() => set({ unit: v })}>{l}</button>)}
       </div>
-      {isOpen && (
-        <div style={{ padding: '2px 10px 10px', borderTop: '1px solid var(--border)' }}>
-          {ended ? (
-            <div style={{ marginTop: 6 }}>{histList(versions)}</div>
-          ) : (
-            <>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 8 }}>
-                <input type="number" value={tgt} onChange={e => setTgt(e.target.value)} style={{ ...inp, width: 76 }} />
-                <select value={unit} onChange={e => setUnit(e.target.value)} style={{ ...inp, flex: 1, fontFamily: "'DM Sans',sans-serif", fontSize: 11 }}>
-                  {GOAL_UNITS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                </select>
-              </div>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6 }}>
-                <span style={{ fontSize: 10, fontFamily: "'DM Mono',monospace", color: 'var(--ink-faint)', flexShrink: 0 }}>End date</span>
-                <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={{ ...inp, flex: 1, fontSize: 11 }} />
-              </div>
-              {/* v5.111.0 — also count other exercises toward this goal (saves straight away) */}
-              <div style={{ marginTop: 8 }}>
-                <div style={{ fontSize: 10, fontFamily: "'DM Mono',monospace", color: 'var(--ink-faint)', marginBottom: 4 }}>Also counts</div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
-                  {alsoIds.map(id => { const e = (exercises || []).find(x => x.id === id); return e ? (
-                    <button key={id} onClick={() => setAlso(alsoIds.filter(x => x !== id))} title="Stop counting this exercise"
-                      style={{ background: 'var(--accent-light)', border: '1px solid var(--accent)', color: 'var(--ink)', borderRadius: 999, padding: '2px 8px', fontSize: 11, cursor: 'pointer', fontFamily: "'DM Sans',sans-serif" }}>{e.name} ✕</button>
-                  ) : null; })}
-                  <select value="" onChange={e => { if (e.target.value) setAlso([...alsoIds, e.target.value]); }}
-                    style={{ ...inp, fontFamily: "'DM Sans',sans-serif", fontSize: 11, maxWidth: 150 }}>
-                    <option value="">+ Add exercise…</option>
-                    {(exercises || []).filter(e => e.id !== exerciseId && !alsoIds.includes(e.id)).sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
-                  </select>
-                </div>
-                {alsoIds.length > 0 && <div style={{ fontSize: 10, color: 'var(--ink-faint)', marginTop: 3, lineHeight: 1.4 }}>Applies to every {period} this target covers.</div>}
-              </div>
-              {dirty && !warn && (
-                <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                  <button onClick={save} style={btnMain}>Save</button>
-                  <button onClick={() => { setTgt(String(shown.target)); setUnit(shown.unit); setEndDate(shown.endDate || ''); }} style={btn}>Cancel</button>
-                </div>
-              )}
-              {warn && (
-                <div style={{ marginTop: 8, padding: '8px 10px', background: '#fef3cd', border: '1px solid #f6c23e', borderRadius: 'var(--radius-sm)' }}>
-                  <div style={{ fontSize: 11, color: '#856404', marginBottom: 6, lineHeight: 1.45 }}>
-                    This changes every {period} this target covered ({goalRange(shown)}), not just from now on. To change it going forward, use “Change target…” below.
-                  </div>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button onClick={applyAll} style={{ ...btn, background: '#856404', border: 'none', color: 'white', fontWeight: 600 }}>Change all {period}s</button>
-                    <button onClick={() => setWarn(false)} style={{ ...btn, borderColor: '#856404', color: '#856404' }}>Cancel</button>
-                  </div>
-                </div>
-              )}
-              {up && cur && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, padding: '5px 8px', background: 'var(--accent-light)', borderRadius: 4, fontSize: 11 }}>
-                  <span style={{ flex: 1, color: 'var(--ink)' }}>Next: <b style={{ fontFamily: "'DM Mono',monospace" }}>{goalAmt(up)}</b> from {goalDay(up.startDate)}</span>
-                  <button onClick={() => onCancelUpcoming(up.id)} style={btn}>Cancel</button>
-                </div>
-              )}
-              {!changing ? (
-                <div style={{ display: 'flex', gap: 6, marginTop: 10, alignItems: 'center' }}>
-                  <button onClick={() => { setChanging(true); setNewTgt(String(shown.target)); }} style={btn}>Change target…</button>
-                  <span style={{ flex: 1 }} />
-                  <button onClick={endIt} style={{ ...btn, color: 'var(--red)' }} title={`Stops this goal from the start of this ${period}`}>End goal</button>
-                </div>
-              ) : (
-                <div style={{ marginTop: 10, padding: '8px 10px', border: '1px dashed var(--border)', borderRadius: 'var(--radius-sm)' }}>
-                  <div style={{ fontSize: 10, fontFamily: "'DM Mono',monospace", color: 'var(--ink-faint)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>New target — earlier {period}s keep {goalAmt(shown)}</div>
-                  <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}>
-                    <input type="number" min="1" autoFocus value={newTgt} onChange={e => setNewTgt(e.target.value)} style={{ ...inp, width: 76 }} />
-                    <span style={{ fontSize: 11, color: 'var(--ink-light)' }}>{GOAL_UNIT_LABEL[shown.unit] || shown.unit} per {period}</span>
-                  </div>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--ink)', marginBottom: 3, cursor: 'pointer' }}>
-                    <input type="radio" checked={when === 'now'} onChange={() => setWhen('now')} /> This {period} <span style={{ color: 'var(--ink-faint)', fontFamily: "'DM Mono',monospace", fontSize: 10 }}>(from {goalDay(thisStart)})</span>
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--ink)', marginBottom: 8, cursor: 'pointer' }}>
-                    <input type="radio" checked={when === 'next'} onChange={() => setWhen('next')} /> Next {period} <span style={{ color: 'var(--ink-faint)', fontFamily: "'DM Mono',monospace", fontSize: 10 }}>(from {goalDay(nextStart)})</span>
-                  </label>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button onClick={startNew} style={btnMain}>Start new target</button>
-                    <button onClick={() => { setChanging(false); setNewTgt(''); }} style={btn}>Cancel</button>
-                  </div>
-                </div>
-              )}
-              {past.length > 0 && (
-                <>
-                  <div onClick={() => setHistOpen(h => !h)} style={{ marginTop: 10, fontSize: 11, color: 'var(--ink-light)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    <span style={{ fontSize: 9 }}>{histOpen ? '▾' : '▸'}</span> History ({past.length} earlier {past.length === 1 ? 'target' : 'targets'})
-                  </div>
-                  {histOpen && <div style={{ marginTop: 4 }}>{histList(past)}</div>}
-                </>
-              )}
-            </>
-          )}
+      {askFrom && <>
+        <div className="fg-label">Use the new target</div>
+        <div className="fg-pills">
+          {[['this', `From this ${noun}`], ['next', `From next ${noun}`], ['all', `Every ${noun} it covered`]].map(([v, l]) =>
+            <button type="button" key={v} className={`fg-pill${applyFrom === v ? ' on' : ''}`} data-testid={'fg-from-' + v} onClick={() => { setApplyFrom(v); setErr(''); }}>{l}</button>)}
+        </div>
+      </>}
+
+      <div className="fg-label">When</div>
+      {!editing && <div className="fg-pills">
+        {['this', 'next'].map(w => <button type="button" key={w} className={`fg-pill${f.when === w ? ' on' : ''}`} data-testid={'fg-when-' + w} onClick={() => when(w)}>
+          {f.period === 'year' ? datesFor('year', w).start.slice(0, 4) : (w === 'this' ? 'This ' : 'Next ') + noun}</button>)}
+        <button type="button" className={`fg-pill${f.when === 'custom' ? ' on' : ''}`} onClick={() => set({ when: 'custom' })}>Custom</button>
+      </div>}
+      <div className="fg-dates">
+        <label><span>Start</span><input className="fg-input" data-testid="fg-start" type="date" value={f.start} onChange={e => setDate('start', e.target.value)} /></label>
+        <label><span>End</span><input className="fg-input" data-testid="fg-end" type="date" value={f.end} onChange={e => setDate('end', e.target.value)} /></label>
+      </div>
+      <div className="fg-sub" style={{ marginTop: 6 }}>
+        {f.end ? <>Stops after {goalDay(f.end)}. <button type="button" className="fg-link" data-testid="fg-repeat" style={{ minHeight: 28 }} onClick={() => set({ end: '', when: 'custom' })}>Keep repeating instead</button></>
+          : `No end date: repeats every ${noun} until you end it.`}
+      </div>
+
+      <div className="fg-label">Also counts</div>
+      <div className="fg-pills">
+        {f.also.map(id => { const x = exercises.find(e => e.id === id); return x ? <button type="button" key={id} className="fg-pill" onClick={() => set({ also: f.also.filter(a => a !== id) })}>{x.name} ✕</button> : null; })}
+        <select className="fg-input" style={{ width: 'auto', maxWidth: '100%' }} data-testid="fg-also" value="" onChange={e => { if (e.target.value) set({ also: [...f.also, e.target.value] }); }}>
+          <option value="">+ Add exercise…</option>
+          {exercises.filter(e => e.id !== f.exId && !f.also.includes(e.id)).sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+        </select>
+      </div>
+
+      {clashes.length > 0 && (!editing || amountChanged || datesChanged) && (
+        <div className="fg-note" data-testid="fg-clash">
+          <b>These dates overlap a goal you already have.</b> Saving will:
+          <ul>{clashes.map((c, i) => <li key={i} className={c.type === 'remove' ? 'bad' : ''}>
+            {c.type === 'trim' && <>end {dateText(c.goal)} on {goalDay(c.end)}</>}
+            {c.type === 'split' && <>pause {dateText(c.goal)} after {goalDay(c.end)} and restart it {goalDay(c.start)}</>}
+            {c.type === 'push' && <>move the start of {dateText(c.goal)} to {goalDay(c.start)}</>}
+            {c.type === 'remove' && <>replace {dateText(c.goal)}</>}
+          </li>)}</ul>
+          {!editing && <button type="button" className="fg-link" data-testid="fg-edit-instead" onClick={() => setSheet({ mode: 'edit', id: clashes[0].goal.id })}>Edit that goal instead</button>}
         </div>
       )}
-    </div>
-  );
-}
+      {err && <div className="fg-err" role="alert">{err}</div>}
 
-function GoalManager({ goals, exercises, focusKey, onAddVersion, onEdit, onEnd, onDelete, onCancelUpcoming, periodStart, onClose }) {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const todayDk = fmt(today);
-  const PERIOD_ORDER = { week: 0, month: 1, year: 2 };
-  const [exId, setExId] = useState(exercises[0]?.id || '');
-  const [period, setPeriod] = useState('week');
-  const [target, setTarget] = useState('');
-  const [unit, setUnit] = useState('reps');
-
-  // One family per exercise + period; versions newest first
-  const map = {};
-  goals.forEach(g => {
-    const k = g.exerciseId + '|' + g.period;
-    (map[k] = map[k] || { key: k, exerciseId: g.exerciseId, period: g.period, versions: [] }).versions.push(g);
-  });
-  const fams = Object.values(map).map(f => {
-    f.versions.sort((a, b) => (b.startDate || '0').localeCompare(a.startDate || '0'));
-    f.cur = f.versions.find(g => (!g.startDate || g.startDate <= todayDk) && (!g.endDate || g.endDate >= todayDk)) || null;
-    const ups = f.versions.filter(g => g.startDate && g.startDate > todayDk);
-    f.up = ups.length ? ups[ups.length - 1] : null;   // sorted newest first, so the last one starts soonest
-    f.name = fgGoalLabel(f.cur || f.up || f.versions[0], exercises);
-    return f;
-  }).sort((a, b) => a.name.localeCompare(b.name) || (PERIOD_ORDER[a.period] ?? 3) - (PERIOD_ORDER[b.period] ?? 3));
-  const activeFams = fams.filter(f => f.cur || f.up);
-  const endedFams = fams.filter(f => !f.cur && !f.up);
-
-  const [openKey, setOpenKey] = useState(focusKey && map[focusKey] ? focusKey : null);
-  const [showEnded, setShowEnded] = useState(false);
-  const [adding, setAdding] = useState(activeFams.length === 0);
-
-  // Where "next week / month / year" starts
-  function nextStartFor(per) {
-    const d = per === 'week' ? addDays(today, 7) : per === 'month' ? new Date(today.getFullYear(), today.getMonth() + 1, 1) : new Date(today.getFullYear() + 1, 0, 1);
-    return periodStart(per, d);
-  }
-  const sel = { fontSize: 12, fontFamily: "'DM Sans',sans-serif", border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '5px 6px', background: 'var(--surface)', color: 'var(--ink)', outline: 'none' };
-  const rowProps = (f, ended) => ({
-    fam: f, ended, exercises, isOpen: openKey === f.key, autoScroll: f.key === focusKey,
-    onToggle: () => setOpenKey(k => k === f.key ? null : f.key),
-    thisStart: periodStart(f.period), nextStart: nextStartFor(f.period),
-    onAddVersion, onEdit, onEnd, onDelete, onCancelUpcoming,
-  });
-
-  return (
-    <div className="fitness-picker-overlay" onClick={onClose}>
-      <div className="fitness-picker-modal" style={{ width: 400, maxHeight: 600 }} onClick={e => e.stopPropagation()}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '14px 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
-          <span style={{ fontFamily: "'DM Sans',sans-serif", fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>Fitness Goals</span>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, color: 'var(--ink-faint)', lineHeight: 1 }}>✕</button>
-        </div>
-
-        <div style={{ flex: 1, overflowY: 'auto', padding: '10px 12px' }}>
-          {goals.length === 0 && <div style={{ fontSize: 12, color: 'var(--ink-faint)', fontStyle: 'italic', padding: '4px' }}>No goals yet</div>}
-          {activeFams.map(f => <GoalFamilyRow key={f.key} {...rowProps(f, false)} />)}
-          {endedFams.length > 0 && (
-            <>
-              <div onClick={() => setShowEnded(s => !s)} style={{ fontSize: 11, color: 'var(--ink-light)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4, margin: '4px 0 6px' }}>
-                <span style={{ fontSize: 9 }}>{showEnded ? '▾' : '▸'}</span> {showEnded ? 'Hide' : 'Show'} ended goals ({endedFams.length})
-              </div>
-              {showEnded && endedFams.map(f => <GoalFamilyRow key={f.key} {...rowProps(f, true)} />)}
-            </>
-          )}
-        </div>
-
-        <div style={{ padding: '10px 12px 12px', borderTop: '1px solid var(--border)', flexShrink: 0 }}>
-          {exercises.length === 0 ? (
-            <div style={{ fontSize: 12, color: 'var(--ink-faint)', fontStyle: 'italic' }}>Add exercises to the library first</div>
-          ) : !adding ? (
-            <button onClick={() => setAdding(true)} style={{ width: '100%', background: 'none', border: '1px dashed var(--border)', borderRadius: 'var(--radius-sm)',
-              cursor: 'pointer', fontSize: 12, color: 'var(--ink-light)', padding: '6px 8px', fontFamily: "'DM Sans',sans-serif" }}>+ New goal</button>
-          ) : (
-            <>
-              <div style={{ fontSize: 9, color: 'var(--ink-faint)', fontFamily: "'DM Mono',monospace", marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>New goal:</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-                <select value={exId} onChange={e => setExId(e.target.value)} style={{ ...sel, width: '100%', padding: '5px 8px' }}>
-                  {ruleSubs(exercises).length > 0 && <optgroup label="Whole subcategory (all exercises added up)">
-                    {ruleSubs(exercises).map(n => <option key={'sub:' + ruleSubKey(n)} value={'sub:' + ruleSubKey(n)}>{n} (all)</option>)}
-                  </optgroup>}
-                  <optgroup label="Single exercise">
-                    {exercises.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
-                  </optgroup>
-                </select>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <select value={period} onChange={e => setPeriod(e.target.value)} style={{ ...sel, flex: 1 }}>
-                    <option value="week">Per Week</option>
-                    <option value="month">Per Month</option>
-                    <option value="year">Per Year</option>
-                  </select>
-                  <select value={unit} onChange={e => setUnit(e.target.value)} style={{ ...sel, flex: 1 }}>
-                    {GOAL_UNITS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                  </select>
-                </div>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <input type="number" min="1" value={target} onChange={e => setTarget(e.target.value)} placeholder="Target amount"
-                    style={{ ...sel, flex: 1, fontFamily: "'DM Mono',monospace", padding: '5px 8px', boxSizing: 'border-box' }} />
-                  <button onClick={() => { if (exId && target) { onAddVersion(exId, period, target, unit); setOpenKey(exId + '|' + period); setTarget(''); setAdding(false); } }}
-                    disabled={!exId || !target}
-                    style={{ background: exId && target ? 'var(--accent)' : 'var(--border)', border: 'none', borderRadius: 'var(--radius-sm)',
-                      padding: '5px 16px', cursor: exId && target ? 'pointer' : 'default', fontSize: 12, fontWeight: 600,
-                      color: exId && target ? 'white' : 'var(--ink-faint)' }}>
-                    Add
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
+      <div className="fg-actions">
+        <button type="button" className="fg-pill on" data-testid="fg-save" onClick={save}>
+          {clashes.length && (!editing || amountChanged || datesChanged) ? 'Save with these changes' : editing ? 'Save' : 'Add goal'}
+        </button>
       </div>
-    </div>
+      {editing && <div className="fg-actions" style={{ marginTop: 8 }}>
+        {canEnd && <button type="button" className="fg-pill" data-testid="fg-endgoal" onClick={() => setConfirm('end')}>End goal</button>}
+        <button type="button" className="fg-pill danger" data-testid="fg-delete" onClick={() => setConfirm('delete')}>Delete</button>
+      </div>}
+      {family.length > 0 && <>
+        <div className="fg-label">Other targets for this goal</div>
+        <div className="fg-list">{family.map(listRow)}</div>
+      </>}
+
+      {confirm === 'delete' && <FxConfirmSheet title="Delete this goal?"
+        sub={`${goalAmt(editing)}, ${goalRange(editing)}. Your workout log is not touched.` + (resumes ? ` The ${goalAmt(resumes)} target carries on.` : '')}
+        onConfirm={doDelete} onCancel={() => setConfirm(null)} />}
+      {confirm === 'end' && <FxConfirmSheet title="End this goal?" confirmLabel="End goal"
+        sub={`Earlier ${editing.period}s keep it. It stops counting from the start of this ${editing.period}.`}
+        onConfirm={doEnd} onCancel={() => setConfirm(null)} />}
+    </FgSheetShell>
   );
 }
-
 
 function ExercisePicker({ exercises, onAdd, onAddNew, onClose }) {
   const [search, setSearch] = useState('');
