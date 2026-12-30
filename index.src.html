@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- LP Planner v5.118.0 -->
+<!-- LP Planner v5.118.1 -->
+<!-- v5.118.1 — Fitness: each sub-tab remembers its own date until the app is reloaded; Today button when you are looking elsewhere; Week heading shows the year; goals card removed from Day; sidebar date arrows hidden on Charts (they changed the year unseen). -->
 <!-- v5.118.0 — Fitness goals redesign: one goals card on Day/Week/Month/Year with "+ New goal" always showing; new goal/edit sheet with Start and End dates; overlapping goals are shown and confirmed, never silently overwritten; Year monthly bars fixed for distance and sessions. -->
 <!-- v5.117.1 — Phone bottom bar: the "Week" tab is now labelled "Today". -->
 <!-- v5.117.0 — Fitness Day view: a set you check off shows as done and fades out (tap ✓ again to undo); open sets all have an empty ✓; + Set adds a blank set again. -->
@@ -1927,6 +1928,7 @@
   .ft-scrim { position: fixed; inset: 0; background: rgba(20,16,30,0.45); z-index: 9996; display: flex; align-items: flex-end; justify-content: center; }
   .ft-sheet { width: 100%; max-width: 460px; background: var(--surface); color: var(--ink); border-radius: 16px 16px 0 0; padding: 8px 18px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 30px rgba(0,0,0,0.3); font-family: 'DM Sans', sans-serif; }
   .ft-grab { width: 38px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 8px; }
+  .fit-today { flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; font: 700 12px 'DM Sans', sans-serif; }
   /* v5.118.0 — Fitness goals: card, rows and the new/edit sheet */
   .fg-card { background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; font-family: 'DM Sans', sans-serif; flex-shrink: 0; }
   .fg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -16733,7 +16735,7 @@ function App() {
       )}
       <div className="nav-bar" style={{background: themedBg('--nav-bg', navColor)}}>
         <div className="hdr-color-area">
-          <span className="nav-brand">✦ LP Planner</span><span style={{fontSize:9,opacity:0.45,fontFamily:"'DM Mono',monospace",marginLeft:6,letterSpacing:'0.05em',alignSelf:'center'}}>v5.118.0</span>{APP_CONFIG.ENV_LABEL && <span style={{fontSize:9,fontWeight:700,letterSpacing:'0.08em',marginLeft:6,padding:'2px 6px',borderRadius:999,background:'rgba(255,255,255,0.2)',color:'#fff',alignSelf:'center'}}>{APP_CONFIG.ENV_LABEL}</span>}
+          <span className="nav-brand">✦ LP Planner</span><span style={{fontSize:9,opacity:0.45,fontFamily:"'DM Mono',monospace",marginLeft:6,letterSpacing:'0.05em',alignSelf:'center'}}>v5.118.1</span>{APP_CONFIG.ENV_LABEL && <span style={{fontSize:9,fontWeight:700,letterSpacing:'0.08em',marginLeft:6,padding:'2px 6px',borderRadius:999,background:'rgba(255,255,255,0.2)',color:'#fff',alignSelf:'center'}}>{APP_CONFIG.ENV_LABEL}</span>}
           <ThemePicker theme={lightTheme} onChange={setLightTheme} />
         </div>
         <div className="nav-tabs">
@@ -19608,10 +19610,31 @@ function FitNumPad({ title, valueText, unit, allowDot, step, onStep, chips, onKe
     </div>, document.body);
 }
 
+// v5.118.1 — where each Fitness sub-tab was left (view -> date). In memory only, so a reload starts at today.
+// A sub-tab showing the current day / week / month / year has no entry, so it keeps following today.
+let fitDateMemory = {};
+function fitIsCurrent(view, d, today) {
+  if (view === 'year') return d.getFullYear() === today.getFullYear();
+  if (view === 'month') return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
+  if (view === 'week') return fmtLocal(getWeekStart(d)) === fmtLocal(getWeekStart(today));
+  return fmtLocal(d) === fmtLocal(today);
+}
 function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessExercises, fitnessGoals, setFitnessGoals, projects, habitGoals, habitCompletions, habitQty, fitnessCompare, setFitnessCompare, fitnessDotColors, setFitnessDotColors }) {
   const today = new Date(); today.setHours(0,0,0,0);
-  const [selectedDate, setSelectedDate] = useState(today);
   const [fitView, setFitView] = useState('week');
+  const [viewDates, setViewDates] = useState(() => ({ ...fitDateMemory }));
+  const selectedDate = viewDates[fitView] || today;
+  function setViewDate(view, value) {
+    setViewDates(m => {
+      const next = typeof value === 'function' ? value(m[view] || today) : value;
+      const n = { ...m };
+      if (fitIsCurrent(view, next, today)) delete n[view]; else n[view] = next;
+      return n;
+    });
+  }
+  const setSelectedDate = value => setViewDate(fitView, value);
+  const openDay = d => { setViewDate('day', d); setFitView('day'); };
+  useEffect(() => { fitDateMemory = viewDates; }, [viewDates]);
   // v5.55.0: phones in portrait (<600px) get dots in the Fitness week instead of cramped text pills
   const [fitCompact, setFitCompact] = useState(() => !!(window.matchMedia && window.matchMedia('(max-width: 599px)').matches));
   useEffect(() => {
@@ -19805,7 +19828,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
     if (!libEx) return;
     const newEx = {id:'ex'+Date.now(), exerciseId, sets:[{id:'s'+Date.now(), reps:'', weight:'', dist:'', time:'', done:false}]};
     setDayExs(dk, exs=>[...exs, newEx]);
-    if (fitView!=='day') { setSelectedDate(new Date(dk+'T00:00:00')); setFitView('day'); }
+    if (fitView!=='day') openDay(new Date(dk+'T00:00:00'));
   }
   function deleteExercise(dk, exId) {
     const cur = getDayExercises(dk);
@@ -20442,7 +20465,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
       {/* SIDEBAR (collapsible on desktop/iPad, v5.73.0) */}
       <div className={`fitness-side-wrap${fitSideCollapsed ? ' collapsed' : ''}`}>
       <div className="fitness-sidebar">
-        <div className="fitness-day-nav" style={{marginBottom:12}}>
+        <div className="fitness-day-nav" style={{marginBottom:12,display:fitView==='charts'?'none':undefined}}>
           <button className="nav-arrow" onClick={()=>{
             if(fitView==='day') setSelectedDate(d=>addDays(d,-1));
             else if(fitView==='week') setSelectedDate(d=>addDays(d,-7));
@@ -20512,7 +20535,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
           }}>‹</button>
           <div className="fitness-day-label" style={{flex:1,fontSize:14}}>
             {fitView==='day'?`${DAYS[selectedDate.getDay()]}, ${MONTHS[selectedDate.getMonth()].slice(0,3)} ${selectedDate.getDate()}, ${viewYear}`
-             :fitView==='week'?`${MONTHS[weekStart.getMonth()].slice(0,3)} ${weekStart.getDate()} – ${MONTHS[addDays(weekStart,6).getMonth()].slice(0,3)} ${addDays(weekStart,6).getDate()}`
+             :fitView==='week'?`${MONTHS[weekStart.getMonth()].slice(0,3)} ${weekStart.getDate()} – ${MONTHS[addDays(weekStart,6).getMonth()].slice(0,3)} ${addDays(weekStart,6).getDate()}, ${addDays(weekStart,6).getFullYear()}`
              :fitView==='month'?`${MONTHS[viewMonth]} ${viewYear}`
              :String(viewYear)}
           </div>
@@ -20522,6 +20545,9 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
             else if(fitView==='month') setSelectedDate(d=>new Date(d.getFullYear(),d.getMonth()+1,1));
             else setSelectedDate(d=>new Date(d.getFullYear()+1,0,1));
           }}>›</button>
+          {!fitIsCurrent(fitView,selectedDate,today)&&(
+            <button type="button" className="fit-today" data-testid="fit-today" onClick={()=>setSelectedDate(today)}>Today</button>
+          )}
           {fitView==='day'&&(
             <button onClick={()=>setShowExPicker({dk:dateKey})}
               style={{background:'var(--accent)',color:'white',border:'none',borderRadius:'var(--radius-md)',
@@ -20533,7 +20559,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
         </div>
 
         {/* CHARTS (v5.19.0) */}
-        {fitView==='charts'&&<FitnessCharts fitnessLog={fitnessLog} fitnessExercises={fitnessExercises} projects={projects} habitGoals={habitGoals} habitCompletions={habitCompletions} habitQty={habitQty} fitnessCompare={fitnessCompare} setFitnessCompare={setFitnessCompare} prIndex={prIndex} onOpenDay={dk=>{const d=parseLocal(dk);if(d){setSelectedDate(d);setFitView('day');}}}/>}
+        {fitView==='charts'&&<FitnessCharts fitnessLog={fitnessLog} fitnessExercises={fitnessExercises} projects={projects} habitGoals={habitGoals} habitCompletions={habitCompletions} habitQty={habitQty} fitnessCompare={fitnessCompare} setFitnessCompare={setFitnessCompare} prIndex={prIndex} onOpenDay={dk=>{const d=parseLocal(dk);if(d) openDay(d);}}/>}
 
         {/* DAY VIEW */}
         {fitView==='day'&&(()=>{
@@ -20542,7 +20568,6 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
             <div style={{display:'flex',flexDirection:'column',gap:12}}>
               {exs.length===0&&<div style={{textAlign:'center',padding:'40px 20px',color:'var(--ink-faint)',fontSize:13,fontStyle:'italic'}}>No exercises logged.<br/><span style={{fontSize:11}}>Tap "+ Exercise" to start.</span></div>}
               {exs.map(ex=>renderExerciseBlock(dateKey,ex,true))}
-              {renderGoalsCard()}
               {coarse&&exs.length>0&&<button type="button" className="fp-toggle" data-testid="fit-numpad-toggle" onClick={()=>setPadOff(padOn)}>Number pad: {padOn?'on':'off'} · tap to turn {padOn?'off':'on'}</button>}
               {numpad&&padOn&&<div aria-hidden="true" style={{height:480}}/>}
             </div>
@@ -20559,7 +20584,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
               const dayDots=fitCompact?fitDayDots(dayExs,fitnessExercises,dotMeta.order):null;
               return (
                 <div key={dk} className={`fitness-week-col ${isToday?'today':''} ${isDragOver?'drag-over':''}`}
-                  onClick={()=>{if(!dragEx){setSelectedDate(d);setFitView('day');}}}
+                  onClick={()=>{if(!dragEx) openDay(d);}}
                   onDragOver={e=>{e.preventDefault();setDragOverDk(dk);}}
                   onDragLeave={()=>setDragOverDk(null)}
                   onDrop={e=>{
@@ -20630,7 +20655,7 @@ function FitnessView({ fitnessLog, setFitnessLog, fitnessExercises, setFitnessEx
                 return (
                   <div key={dk} className={`fitness-month-cell ${isToday?'today':''} ${dragOverDk===dk?'drag-over':''}`}
                     style={{opacity:isPast?0.6:1,background:isPast&&dayExs.length===0?'var(--cream)':undefined}}
-                    onClick={()=>{if(!dragEx){setSelectedDate(d);setFitView('day');}}}
+                    onClick={()=>{if(!dragEx) openDay(d);}}
                     onDragOver={e=>{e.preventDefault();setDragOverDk(dk);}}
                     onDragLeave={()=>setDragOverDk(null)}
                     onDrop={e=>{
